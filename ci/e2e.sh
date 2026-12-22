@@ -17,7 +17,7 @@
 # other is registered and stopped, so that it is offline. Both get the same
 # device name.
 #
-# CASEMENT_E2E_DIR (default: work/ next to the repository) holds the
+# EVERYSCREEN_E2E_DIR (default: work/ next to the repository) holds the
 # MeshCentral installation and the state of the last run. Processes are
 # stopped by the PIDs recorded there; nothing else is touched. Xvfb and the
 # agents run as root (through sudo when needed): an agent running as root
@@ -29,7 +29,7 @@ PORT=10443
 DISPLAY_NUMBER=11
 
 REPO=$(cd "$(dirname "$0")/.." && pwd)
-WORK=${CASEMENT_E2E_DIR:-$(cd "$REPO/.." && pwd)/work}
+WORK=${EVERYSCREEN_E2E_DIR:-$(cd "$REPO/.." && pwd)/work}
 MC=$WORK/meshcentral
 SUDO=
 if [ "$(id -u)" != 0 ]; then SUDO="sudo -n"; fi
@@ -263,7 +263,7 @@ cat > "$STATE/data/config.json" <<EOF
     "autoBackup": false,
     "amtManager": false
   },
-  "domains": { "": { "title": "Casement end-to-end tests", "newAccounts": false } }
+  "domains": { "": { "title": "EveryScreen end-to-end tests", "newAccounts": false } }
 }
 EOF
 
@@ -284,7 +284,7 @@ for group in Office Lab; do
     for user in alice bob; do meshctrl addusertodevicegroup --group "$group" --userid "$user" --fullrights > /dev/null; done
 done
 setup_js totp "wss://127.0.0.1:$PORT" bob "$TWO_FACTOR_PASSWORD"
-TOKEN=$(setup_js token "wss://127.0.0.1:$PORT" alice "$USER_PASSWORD" casement-e2e)
+TOKEN=$(setup_js token "wss://127.0.0.1:$PORT" alice "$USER_PASSWORD" everyscreen-e2e)
 THUMBPRINT=$(openssl s_client -connect "127.0.0.1:$PORT" < /dev/null 2>/dev/null |
     openssl x509 -noout -fingerprint -sha256 | cut -d= -f2)
 [ -n "$THUMBPRINT" ] || die "can't read the server certificate"
@@ -374,7 +374,7 @@ node -e '
 
 log "running the end-to-end tests"
 status=0
-CASEMENT_E2E=1 CASEMENT_MESHCENTRAL_E2E=$STATE/e2e.json ctest --test-dir "$BUILD" -L e2e --output-on-failure || status=$?
+EVERYSCREEN_E2E=1 EVERYSCREEN_MESHCENTRAL_E2E=$STATE/e2e.json ctest --test-dir "$BUILD" -L e2e --output-on-failure || status=$?
 if [ "$status" != 0 ]; then
     log "server log:"; tail -n 40 "$STATE/server.log" >&2 || true
     log "agent log:"; tail -n 40 "$STATE/agent-office/agent.log" >&2 || true

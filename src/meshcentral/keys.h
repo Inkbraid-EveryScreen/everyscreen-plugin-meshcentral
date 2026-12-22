@@ -1,4 +1,4 @@
-// Casement sends PC set-1 scancodes (0x100 added for E0 keys); MeshCentral
+// EveryScreen sends PC set-1 scancodes (0x100 added for E0 keys); MeshCentral
 // agents take Windows virtual-key codes plus an extended-key flag. The table
 // is the US layout's, written out so the result doesn't depend on the
 // keyboard layouts installed where the plugin runs. The remote side applies
@@ -41,7 +41,7 @@ struct Action {
     bool down = false;
 };
 
-/// Turns Casement's key events into agent actions, keeping the state that
+/// Turns EveryScreen's key events into agent actions, keeping the state that
 /// takes: Pause arrives as two scancodes, and Ctrl+Alt+Del is sent as the
 /// agent's own command because Windows doesn't accept it as injected keys.
 class Translator {

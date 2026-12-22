@@ -4,17 +4,17 @@
 
 #include <stdexcept>
 
-#include "casement/text.h"
+#include "everyscreen/text.h"
 #include "meshcentral/control.h"
 
 using namespace meshcentral::control;
-using casement::json;
-using casement::State;
+using everyscreen::json;
+using everyscreen::State;
 
 namespace {
 
 std::string decode64(const json& value) {
-    auto bytes = casement::base64_decode(value.get<std::string>());
+    auto bytes = everyscreen::base64_decode(value.get<std::string>());
     return bytes ? std::string(bytes->begin(), bytes->end()) : std::string();
 }
 
@@ -71,12 +71,12 @@ TEST(control_login_message) {
 }
 
 TEST(control_tunnel_messages) {
-    json t = tunnel_request("node//abc$@x", "k3j4h5", "R$ck@=", "casement-tunnel");
+    json t = tunnel_request("node//abc$@x", "k3j4h5", "R$ck@=", "everyscreen-tunnel");
     CHECK_EQ(t["action"].get<std::string>(), std::string("msg"));
     CHECK_EQ(t["type"].get<std::string>(), std::string("tunnel"));
     CHECK_EQ(t["nodeid"].get<std::string>(), std::string("node//abc$@x"));
     CHECK_EQ(t["usage"].get<int>(), 2);
-    CHECK_EQ(t["responseid"].get<std::string>(), std::string("casement-tunnel"));
+    CHECK_EQ(t["responseid"].get<std::string>(), std::string("everyscreen-tunnel"));
     // As agent-redir-ws builds it; the server checks the node id in it.
     CHECK_EQ(t["value"].get<std::string>(), std::string("*/meshrelay.ashx?p=2&nodeid=node//abc$@x&id=k3j4h5&rauth=R$ck@="));
     CHECK_EQ(relay_path("node//abc$@x", "k3j4h5", "C$o@k+ie="),

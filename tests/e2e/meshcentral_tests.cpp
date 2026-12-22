@@ -1,11 +1,11 @@
-// End-to-end tests: the real plugin, run through casement-sim, against a
+// End-to-end tests: the real plugin, run through everyscreen-sim, against a
 // MeshCentral server and a Linux MeshAgent on an Xvfb display that
 // ci/e2e.sh sets up. The tests look at the X display with xev, xdotool and
 // xclip, which Wine can start like Windows programs.
 //
 // ci/e2e.sh writes the setup into a JSON file named by the environment
-// variable CASEMENT_MESHCENTRAL_E2E. Without it the tests are skipped,
-// unless CASEMENT_E2E=1 asks for them.
+// variable EVERYSCREEN_MESHCENTRAL_E2E. Without it the tests are skipped,
+// unless EVERYSCREEN_E2E=1 asks for them.
 
 #include "check.h"
 
@@ -24,7 +24,7 @@
 #include "meshcentral/cursors.h"
 #include "sim.h"
 
-using namespace casement::sim;
+using namespace everyscreen::sim;
 using namespace std::chrono_literals;
 using Clock = std::chrono::steady_clock;
 
@@ -88,11 +88,11 @@ const Config* config() {
     static bool tried = false;
     if (tried) return loaded ? &*loaded : nullptr;
     tried = true;
-    std::string path = env("CASEMENT_MESHCENTRAL_E2E");
-    bool required = env("CASEMENT_E2E") == "1";
+    std::string path = env("EVERYSCREEN_MESHCENTRAL_E2E");
+    bool required = env("EVERYSCREEN_E2E") == "1";
     if (path.empty()) {
-        if (required) check::fail(__FILE__, __LINE__, "CASEMENT_MESHCENTRAL_E2E is not set", "(run ci/e2e.sh)");
-        else std::fprintf(stderr, "MeshCentral end-to-end tests skipped: CASEMENT_MESHCENTRAL_E2E is not set\n");
+        if (required) check::fail(__FILE__, __LINE__, "EVERYSCREEN_MESHCENTRAL_E2E is not set", "(run ci/e2e.sh)");
+        else std::fprintf(stderr, "MeshCentral end-to-end tests skipped: EVERYSCREEN_MESHCENTRAL_E2E is not set\n");
         return nullptr;
     }
     auto text = read_file(path);
@@ -150,7 +150,7 @@ std::string percent_encode(std::string_view s) {
     return out;
 }
 
-/// A meshcentral:// address, the way Casement assembles it from the fields.
+/// A meshcentral:// address, the way EveryScreen assembles it from the fields.
 std::string address(const Config& cfg, const std::string& user, const std::string& device, const std::string& group,
                     std::optional<std::string> thumbprint = std::nullopt) {
     std::string a = "meshcentral://" + percent_encode(user) + "@" + cfg.server + "/" + percent_encode(device);
@@ -261,14 +261,14 @@ bool close_to(std::uint32_t bgrx, std::uint32_t rgb, int tolerance) {
            std::abs(b - static_cast<int>(rgb & 0xFF)) <= tolerance;
 }
 
-/// A Casement tab: spawns the plugin, connects, and answers surfaces and
-/// frames while waiting, the way Casement does.
+/// An EveryScreen tab: spawns the plugin, connects, and answers surfaces and
+/// frames while waiting, the way EveryScreen does.
 class Tab {
 public:
     Tab(const std::string& address, const std::string& password, const std::string& username = {}) {
-        casement_ = Casement::spawn(plugin_path(), {}, true, {{"CASEMENT_MESHCENTRAL_LOG", "debug"}});
-        if (!casement_ || !casement_->hello()) return;
-        casement_->connect(address, password, username);
+        everyscreen_ = EveryScreen::spawn(plugin_path(), {}, true, {{"EVERYSCREEN_MESHCENTRAL_LOG", "debug"}});
+        if (!everyscreen_ || !everyscreen_->hello()) return;
+        everyscreen_->connect(address, password, username);
         ok_ = true;
     }
 
@@ -279,9 +279,9 @@ public:
         auto end = Clock::now() + timeout;
         while (!done()) {
             if (Clock::now() >= end) return false;
-            auto m = casement_->recv(100ms);
+            auto m = everyscreen_->recv(100ms);
             if (!m) {
-                if (!exited_ && casement_->wait(0ms)) {
+                if (!exited_ && everyscreen_->wait(0ms)) {
                     exited_ = true;
                     exited_at_ = Clock::now();
                 }
@@ -292,13 +292,13 @@ public:
             }
             std::string type = m->value("type", "");
             if (type == "surface_request") {
-                auto [s, msg] = casement_->create_surface(++surface_id_, (*m)["width"], (*m)["height"], 32);
+                auto [s, msg] = everyscreen_->create_surface(++surface_id_, (*m)["width"], (*m)["height"], 32);
                 if (!s) return false;
                 surface_ = std::move(s);
-                casement_->send(msg);
+                everyscreen_->send(msg);
             } else if (type == "frame") {
                 ++frames_;
-                casement_->send(json{{"type", "frame_ack"}, {"surface", (*m)["surface"]}});
+                everyscreen_->send(json{{"type", "frame_ack"}, {"surface", (*m)["surface"]}});
             } else if (type == "state") {
                 states_.push_back(*m);
             } else if (type == "cursor") {
@@ -329,7 +329,7 @@ public:
         return state_name() == "connected" && pump([&] { return surface_ && frames_ > 0; }, timeout);
     }
 
-    void send(const json& msg) { casement_->send(msg); }
+    void send(const json& msg) { everyscreen_->send(msg); }
     void pointer(int x, int y, int buttons = 0) { send(json{{"type", "pointer"}, {"x", x}, {"y", y}, {"buttons", buttons}}); }
     void key(int scancode, bool down) { send(json{{"type", "key"}, {"scancode", scancode}, {"down", down}}); }
     void press(int scancode) {
@@ -348,26 +348,26 @@ public:
     std::uint32_t surface_width() const { return surface_ ? surface_->width : 0; }
     std::uint32_t surface_height() const { return surface_ ? surface_->height : 0; }
     bool logged(std::string_view text) const {
-        for (const auto& line : casement_->stderr_lines())
+        for (const auto& line : everyscreen_->stderr_lines())
             if (line.find(text) != std::string::npos) return true;
         return false;
     }
     const std::vector<json>& cursors() const { return cursors_; }
     const std::vector<std::string>& clipboards() const { return clipboards_; }
     const std::vector<json>& states() const { return states_; }
-    std::vector<std::string> log() const { return casement_->stderr_lines(); }
+    std::vector<std::string> log() const { return everyscreen_->stderr_lines(); }
 
-    /// Disconnects the way Casement does; the exit code.
+    /// Disconnects the way EveryScreen does; the exit code.
     std::optional<DWORD> disconnect() {
-        casement_->send(json{{"type", "disconnect"}});
-        casement_->close_stdin();
-        return casement_->wait(3000ms);
+        everyscreen_->send(json{{"type", "disconnect"}});
+        everyscreen_->close_stdin();
+        return everyscreen_->wait(3000ms);
     }
 
-    std::optional<DWORD> wait(std::chrono::milliseconds timeout) { return casement_->wait(timeout); }
+    std::optional<DWORD> wait(std::chrono::milliseconds timeout) { return everyscreen_->wait(timeout); }
 
 private:
-    std::unique_ptr<Casement> casement_;
+    std::unique_ptr<EveryScreen> everyscreen_;
     std::unique_ptr<HostSurface> surface_;
     std::uint32_t surface_id_ = 0;
     int frames_ = 0;
@@ -649,7 +649,7 @@ TEST(e2e_clipboard_to_device) {
     Tab tab(address(*cfg, cfg->user, cfg->device, cfg->group), cfg->password);
     REQUIRE(tab.ok());
     REQUIRE(tab.showing());
-    std::string text = "Grüße aus Casement ✓ " + std::to_string(GetTickCount64());
+    std::string text = "Grüße aus EveryScreen ✓ " + std::to_string(GetTickCount64());
     tab.send(json{{"type", "clipboard"}, {"text", text}});
     std::string got;
     CHECK(tab.pump([&] {
@@ -657,7 +657,7 @@ TEST(e2e_clipboard_to_device) {
         return got == text;
     }, 15s));
     CHECK_EQ(got, text);
-    // Casement doesn't get its own text back.
+    // EveryScreen doesn't get its own text back.
     tab.idle(3s);
     for (const auto& c : tab.clipboards()) CHECK(c != text);
     tab.disconnect();

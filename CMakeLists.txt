@@ -1,13 +1,13 @@
 cmake_minimum_required(VERSION 3.24)
-project(casement_plugin_meshcentral VERSION 0.1.1 LANGUAGES CXX)
+project(everyscreen_plugin_meshcentral VERSION 0.2.0 LANGUAGES CXX)
 
 # The static C runtime with MSVC too, as MinGW links statically
-# (cmake/casement.cmake): one self-contained exe, no runtime DLLs to ship.
+# (cmake/everyscreen.cmake): one self-contained exe, no runtime DLLs to ship.
 if(MSVC)
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 endif()
 
-include(cmake/casement.cmake)
+include(cmake/everyscreen.cmake)
 enable_testing()
 
 # The plugin's code, shared by the program and its tests. Everything it
@@ -24,13 +24,13 @@ add_library(meshcentral STATIC
     src/meshcentral/tiles.cpp
     src/meshcentral/websocket.cpp)
 target_include_directories(meshcentral PUBLIC src)
-target_compile_definitions(meshcentral PUBLIC CASEMENT_PLUGIN_VERSION="${PROJECT_VERSION}")
-target_link_libraries(meshcentral PUBLIC casement winhttp windowscodecs ole32 uuid bcrypt crypt32 gdi32 user32)
+target_compile_definitions(meshcentral PUBLIC EVERYSCREEN_PLUGIN_VERSION="${PROJECT_VERSION}")
+target_link_libraries(meshcentral PUBLIC everyscreen winhttp windowscodecs ole32 uuid bcrypt crypt32 gdi32 user32)
 
-casement_plugin_executable(casement-meshcentral src/main.cpp)
-target_link_libraries(casement-meshcentral PRIVATE meshcentral)
+everyscreen_plugin_executable(everyscreen-meshcentral src/main.cpp)
+target_link_libraries(everyscreen-meshcentral PRIVATE meshcentral)
 
-casement_test(unit_tests unit
+everyscreen_test(unit_tests unit
     tests/unit/main.cpp
     tests/unit/clipboard_tests.cpp
     tests/unit/control_tests.cpp
@@ -42,8 +42,8 @@ casement_test(unit_tests unit
 target_link_libraries(unit_tests PRIVATE meshcentral)
 
 # Needs the MeshCentral server and agent that ci/e2e.sh starts.
-casement_test(e2e_tests e2e tests/e2e/meshcentral_tests.cpp)
-target_link_libraries(e2e_tests PRIVATE casement_sim meshcentral)
-target_compile_definitions(e2e_tests PRIVATE PLUGIN_EXE=L"$<TARGET_FILE_NAME:casement-meshcentral>")
-add_dependencies(e2e_tests casement-meshcentral)
+everyscreen_test(e2e_tests e2e tests/e2e/meshcentral_tests.cpp)
+target_link_libraries(e2e_tests PRIVATE everyscreen_sim meshcentral)
+target_compile_definitions(e2e_tests PRIVATE PLUGIN_EXE=L"$<TARGET_FILE_NAME:everyscreen-meshcentral>")
+add_dependencies(e2e_tests everyscreen-meshcentral)
 set_tests_properties(e2e_tests PROPERTIES TIMEOUT 900)

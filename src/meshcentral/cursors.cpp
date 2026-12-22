@@ -114,15 +114,15 @@ std::optional<Picture> render(std::uint16_t id) {
     return result;
 }
 
-casement::json message(const Kind& kind) {
+everyscreen::json message(const Kind& kind) {
     if (kind.shape == Shape::hidden) {
         std::uint8_t clear[4] = {0, 0, 0, 0};
-        return casement::cursor_message(1, 1, 0, 0, clear);
+        return everyscreen::cursor_message(1, 1, 0, 0, clear);
     }
     if (kind.shape == Shape::system) {
-        if (auto p = render(kind.idc)) return casement::cursor_message(p->width, p->height, p->hot_x, p->hot_y, p->rgba);
+        if (auto p = render(kind.idc)) return everyscreen::cursor_message(p->width, p->height, p->hot_x, p->hot_y, p->rgba);
     }
-    return casement::default_cursor_message();
+    return everyscreen::default_cursor_message();
 }
 
 }  // namespace meshcentral::cursors

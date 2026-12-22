@@ -53,7 +53,7 @@ TEST(clipboard_local_text_goes_out_once) {
     CHECK(!c.remote_text("remote", t0 + 100ms));
     CHECK(c.local_changed("local", t0 + 1s));
     CHECK(!c.local_changed("local", t0 + 1200ms));
-    // Text from the device that Casement echoes back isn't sent again.
+    // Text from the device that EveryScreen echoes back isn't sent again.
     c.polling(t0 + 2s);
     CHECK(!c.remote_text("local", t0 + 2100ms));
     c.polling(t0 + 4s);
@@ -69,7 +69,7 @@ TEST(clipboard_ignores_answers_older_than_a_setclip) {
     c.polling(t0 + 2s);
     CHECK(c.local_changed("mine", t0 + 2050ms));
     // The answer to the request sent before the setclip still has the old
-    // text: it must not replace Casement's newer clipboard.
+    // text: it must not replace EveryScreen's newer clipboard.
     CHECK(!c.remote_text("before", t0 + 2100ms));
     // The device confirms the new text; from then on changes count.
     c.polling(t0 + 4s);
@@ -101,7 +101,7 @@ TEST(clipboard_line_breaks_dont_count_as_changes) {
     CHECK(!c.remote_text("one\r\ntwo", t0 + 2s));
     c.polling(t0 + 10s);
     CHECK(!c.remote_text("one\r\ntwo", t0 + 10100ms));
-    // The original text goes to Casement when it does change.
+    // The original text goes to EveryScreen when it does change.
     c.polling(t0 + 12s);
     auto t = c.remote_text("three\r\nfour", t0 + 12100ms);
     REQUIRE(t);

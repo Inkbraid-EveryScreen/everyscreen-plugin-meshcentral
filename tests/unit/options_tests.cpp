@@ -50,7 +50,7 @@ TEST(options_defaults) {
 
 TEST(options_node_ids_and_names) {
     std::string error;
-    // Casement percent-encodes the path; node ids contain / $ and @.
+    // EveryScreen percent-encodes the path; node ids contain / $ and @.
     auto o = parse_options("meshcentral://u@h/node%2F%2FXRZpPkeU7n8FJpy8p7lEHxRp%24HlkQRgiwDuSHtQ8pTCezL49afde", error);
     REQUIRE(o);
     CHECK(o->device_is_id);

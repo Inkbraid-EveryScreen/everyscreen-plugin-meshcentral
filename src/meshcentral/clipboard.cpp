@@ -41,7 +41,7 @@ std::optional<std::string> ClipboardSync::remote_text(std::string_view text, Clo
         pending_.reset();
     }
     // What the device had before the session started stays there: copying
-    // it over Casement's clipboard on connect would surprise the user.
+    // it over EveryScreen's clipboard on connect would surprise the user.
     bool first = !seen_remote_;
     seen_remote_ = true;
     if (first && polls_ <= 1) {

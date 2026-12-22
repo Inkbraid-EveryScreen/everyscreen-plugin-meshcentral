@@ -1,4 +1,4 @@
-// Clipboard text between Casement and the device. MeshCentral has no change
+// Clipboard text between EveryScreen and the device. MeshCentral has no change
 // notification for the remote clipboard: the plugin asks for it every two
 // seconds (getclip) and passes it on when it changed. Local changes are sent
 // with setclip. This class decides what goes where, so that neither side's
@@ -22,14 +22,14 @@ public:
     /// stale. Answers to requests sent before it may still arrive.
     static constexpr std::chrono::milliseconds settle{6000};
 
-    /// Casement's clipboard changed. True if the text should go to the device.
+    /// EveryScreen's clipboard changed. True if the text should go to the device.
     bool local_changed(std::string_view text, Clock::time_point now);
 
     /// A getclip request is being sent.
     void polling(Clock::time_point now);
 
     /// The device answered a getclip request with `text` (agents don't answer
-    /// while the clipboard is empty). The text for Casement, if it is new.
+    /// while the clipboard is empty). The text for EveryScreen, if it is new.
     std::optional<std::string> remote_text(std::string_view text, Clock::time_point now);
 
 private:

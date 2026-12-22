@@ -1,8 +1,8 @@
-# MeshCentral support for Casement
+# MeshCentral support for EveryScreen
 
-A protocol plugin for Casement, the Windows remote desktop client by
+A protocol plugin for EveryScreen, the Windows remote desktop client by
 Inkbraid. It opens the desktops of computers that run the MeshCentral agent,
-through the user's own MeshCentral server, in a Casement tab: the screen,
+through the user's own MeshCentral server, in an EveryScreen tab: the screen,
 keyboard and mouse, the shape of the remote cursor, and clipboard text in
 both directions.
 
@@ -27,27 +27,28 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 ## Installing
 
-Download `casement-meshcentral-v<version>-windows-x64.zip` from this
-repository's [Releases](https://github.com/Inkbraid-Casement/casement-plugin-meshcentral/releases)
-and unpack it into `%LOCALAPPDATA%\Casement\plugins\`, so that you get
+Download `everyscreen-meshcentral-v<version>-windows-x64.zip` from this
+repository's
+[Releases](https://github.com/Inkbraid-EveryScreen/everyscreen-plugin-meshcentral/releases)
+and unpack it into `%LOCALAPPDATA%\EveryScreen\plugins\`, so that you get
 
 ```
-%LOCALAPPDATA%\Casement\plugins\
+%LOCALAPPDATA%\EveryScreen\plugins\
     meshcentral\
         plugin.json
         icon.png
-        casement-meshcentral.exe
+        everyscreen-meshcentral.exe
         LICENSE, README.md, CHANGELOG.md
         licenses\
 ```
 
-then restart Casement. The program is a single 64-bit executable for
+then restart EveryScreen. The program is a single 64-bit executable for
 Windows 10 or later; everything else it uses (WinHTTP, WIC) is part of
 Windows. Each release also carries the matching source code.
 
 ## Connections
 
-Casement offers a "MeshCentral device" connection with these fields:
+EveryScreen offers a "MeshCentral device" connection with these fields:
 
 | Field | In the address | |
 |---|---|---|
@@ -61,10 +62,10 @@ Casement offers a "MeshCentral device" connection with these fields:
 | Max frames per second | `fps` | 1 to 50; 10 if empty. |
 | Certificate SHA-256 | `thumbprint` | The server certificate's SHA-256 fingerprint, for a server whose certificate Windows doesn't trust (see [Certificates](#certificates)). |
 
-The password comes from Casement, saved or typed when the plugin reports
+The password comes from EveryScreen, saved or typed when the plugin reports
 that one is needed; the plugin doesn't store it.
 
-The address Casement builds from the fields:
+The address EveryScreen builds from the fields:
 
 ```
 meshcentral://<user>@<server>[:<port>]/<device>[?group=…&display=…&quality=…&fps=…&thumbprint=…]
@@ -94,7 +95,7 @@ meshcentral://~t:Kx3pVnq9Tz2LsWbE@10.0.0.5:8443/Lab-PC?thumbprint=28:DF:0A:9C:�
   spaces or dashes, in either case. A 40-digit SHA-1 thumbprint is refused
   with a note saying so.
 
-What Casement sees as `state`:
+What EveryScreen sees as `state`:
 
 | | |
 |---|---|
@@ -126,9 +127,9 @@ web client's `agent-redir-ws` and `agent-desktop` scripts.
    agent doesn't join, the connection fails after at most 30 seconds.
 4. **The picture.** The agent sends the screen size and JPEG tiles. Tiles
    are decoded with WIC into a copy of the screen as they arrive. Whenever
-   Casement has acknowledged the previous frame, the changes since then go
+   EveryScreen has acknowledged the previous frame, the changes since then go
    out as one frame of at most 16 rectangles. Tiles that arrive while
-   Casement is still busy with a frame only update the copy, so a slow
+   EveryScreen is still busy with a frame only update the copy, so a slow
    display costs frames rather than delay; nothing queues up in the plugin.
 5. **Input.** Keys become Windows virtual-key codes, as MeshCentral's
    protocol carries them; mouse events carry absolute screen positions and
@@ -136,10 +137,10 @@ web client's `agent-redir-ws` and `agent-desktop` scripts.
 6. **The cursor.** Agents report which standard cursor shows (arrow, I-beam,
    hand, resize shapes, …). The plugin shows the matching Windows cursor,
    rendered to an image once per shape.
-7. **The clipboard.** When Casement's clipboard changes, the text goes to
+7. **The clipboard.** When EveryScreen's clipboard changes, the text goes to
    the device (`setclip`). The device's clipboard is read every 2 seconds
    (`getclip`, marked so that the agent doesn't add each read to the
-   server's event log), and new text goes to Casement.
+   server's event log), and new text goes to EveryScreen.
 8. **Disconnecting** releases any keys still held down, sends the relay's
    close message and closes both WebSockets.
 
@@ -215,7 +216,7 @@ login.
   decides which character comes out. Windows agents get the extended-key
   flag for the keys that have it.
 - Keypad keys follow the device's Num Lock, which the agent reports.
-- AltGr is sent as the right Alt key (with whatever Ctrl key Casement
+- AltGr is sent as the right Alt key (with whatever Ctrl key EveryScreen
   passes along); Windows devices take Ctrl+Alt as AltGr. Characters typed
   with AltGr haven't been tested.
 - **Ctrl+Alt+Del**: pressing Delete while Ctrl and Alt are held sends
@@ -225,8 +226,8 @@ login.
   (MeshCentral's web client sends 360, three notches' worth on Windows.)
   Linux agents scroll one step per notch.
 - **Cursor**: until the mouse moves in the tab, agents draw the device's
-  pointer into the picture and Casement shows no cursor of its own; then the
-  agent reports cursor shapes and Casement shows them. Linux agents know a
+  pointer into the picture and EveryScreen shows no cursor of its own; then the
+  agent reports cursor shapes and EveryScreen shows them. Linux agents know a
   shape by its name in the X cursor theme; shapes they can't name show as
   the arrow. When the pointer moves at the device itself, agents draw it
   into the picture again.
@@ -237,7 +238,7 @@ login.
 - The device's clipboard is read every 2 seconds while the session is
   connected. (MeshCentral's web client reads it every second when its
   automatic clipboard is on.) What it held when the session began
-  isn't copied to Casement, only later changes. Line ends that differ only
+  isn't copied to EveryScreen, only later changes. Line ends that differ only
   in CR LF and LF don't count as a change.
 - Linux agents read and set the clipboard with `xclip` when it is installed
   on the device.
@@ -281,16 +282,16 @@ cmake --build build
 WINEDEBUG=-all ctest --test-dir build -L unit --output-on-failure
 ```
 
-The result is `build/casement-meshcentral.exe`, built for the Windows GUI
+The result is `build/everyscreen-meshcentral.exe`, built for the Windows GUI
 subsystem, so starting it never opens a console window.
 
 The code is in `src/meshcentral/`: `session.cpp` (the connection and the
 message mapping), `control.cpp` (control channel messages and device
 lookup), `websocket.cpp` (WinHTTP WebSockets and the certificate check),
 `desktop.cpp` (desktop commands), `tiles.cpp` (WIC decoding),
-`keys.cpp`, `cursors.cpp`, `clipboard.cpp` and `options.cpp`. `src/casement/`,
+`keys.cpp`, `cursors.cpp`, `clipboard.cpp` and `options.cpp`. `src/everyscreen/`,
 `tools/sim/`, `tests/check.h` and `cmake/` are the shared plugin layer from
-casement-plugin-common.
+everyscreen-plugin-common.
 
 ## Testing
 
@@ -312,7 +313,7 @@ ci/e2e.sh stop             # stop what --keep left running
 ```
 
 It installs MeshCentral 1.2.5 with npm into `work/` next to the repository
-(`CASEMENT_E2E_DIR` to change that), starts it on `127.0.0.1:10443` with the
+(`EVERYSCREEN_E2E_DIR` to change that), starts it on `127.0.0.1:10443` with the
 certificate it makes for itself, and creates an account with a password,
 one with two-factor authentication, a login token, two device groups and
 two agents with the same name: one connected, on the Xvfb display `:11`,
@@ -359,18 +360,18 @@ with its name.
 The CI workflow runs the unit tests on Windows with MSVC, and the unit and
 end-to-end tests on Ubuntu 24.04 with MinGW and Wine.
 
-**Trying it by hand.** `casement-sim` plays Casement's side: it answers
+**Trying it by hand.** `everyscreen-sim` plays EveryScreen's side: it answers
 surface requests, acknowledges frames, prints the other messages and saves
 the last picture as a PPM file.
 
 ```
-CASEMENT_MESHCENTRAL_LOG=debug wine build/casement-sim.exe build/casement-meshcentral.exe \
+EVERYSCREEN_MESHCENTRAL_LOG=debug wine build/everyscreen-sim.exe build/everyscreen-meshcentral.exe \
     "meshcentral://helpdesk@mesh.example.com/Reception-PC?group=Office" --password … \
     --seconds 20 --click 600,400 --type 0x1E,0x30 --clipboard "hello" --out .
 ```
 
-The plugin logs to stderr, which Casement copies into its log.
-`CASEMENT_MESHCENTRAL_LOG` sets the level: `error`, `warn`, `info` (the
+The plugin logs to stderr, which EveryScreen copies into its log.
+`EVERYSCREEN_MESHCENTRAL_LOG` sets the level: `error`, `warn`, `info` (the
 default), `debug` or `trace`.
 
 ## Protocol v2
@@ -397,12 +398,12 @@ The plugin is licensed under the **Apache License 2.0** ([LICENSE](LICENSE)).
 - `third_party/nlohmann/`: [nlohmann/json](https://github.com/nlohmann/json)
   3.12.0, MIT licence (`third_party/nlohmann/LICENSE.MIT`, in the release
   zip as `licenses/nlohmann-json.txt`).
-- `src/casement/`, `tools/sim/`, `tests/check.h`, `cmake/` and
+- `src/everyscreen/`, `tools/sim/`, `tests/check.h`, `cmake/` and
   `ci/mingw-deps.sh` are Inkbraid's shared plugin layer
-  (casement-plugin-common), under this repository's licence.
+  (everyscreen-plugin-common), under this repository's licence.
 - [docs/plugin-protocol.md](docs/plugin-protocol.md) is a copy of the plugin
   protocol from
-  [Inkbraid-Casement/casement-plugin-protocol](https://github.com/Inkbraid-Casement/casement-plugin-protocol),
+  [Inkbraid-EveryScreen/everyscreen-plugin-protocol](https://github.com/Inkbraid-EveryScreen/everyscreen-plugin-protocol),
   licensed CC BY 4.0.
 - WinHTTP, WIC, BCrypt, CryptoAPI and GDI are Windows components, used
   through the Windows SDK.

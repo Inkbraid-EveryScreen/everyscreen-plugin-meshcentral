@@ -13,13 +13,13 @@
 #include <optional>
 #include <vector>
 
-#include "casement/protocol.h"
+#include "everyscreen/protocol.h"
 
 namespace meshcentral::cursors {
 
 /// What a cursor index stands for.
 enum class Shape {
-    arrow,   // the standard arrow: Casement's own
+    arrow,   // the standard arrow: EveryScreen's own
     hidden,  // the agent draws the cursor into the picture itself
     system,  // a Windows system cursor
 };
@@ -45,6 +45,6 @@ struct Picture {
 std::optional<Picture> render(std::uint16_t idc);
 
 /// The `cursor` message for a kind of cursor.
-casement::json message(const Kind& kind);
+everyscreen::json message(const Kind& kind);
 
 }  // namespace meshcentral::cursors

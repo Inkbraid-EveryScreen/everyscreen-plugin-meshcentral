@@ -10,11 +10,11 @@
 #include <string_view>
 #include <vector>
 
-#include "casement/protocol.h"
+#include "everyscreen/protocol.h"
 
 namespace meshcentral::control {
 
-using casement::json;
+using everyscreen::json;
 
 /// The login message for in-band authentication ("x-meshauth: *").
 json user_auth(std::string_view user, std::string_view password);
@@ -41,7 +41,7 @@ json pong();
 
 /// Why the server ended the login ({"action":"close",…}), as a final state.
 struct Refusal {
-    casement::State state = casement::State::failed;
+    everyscreen::State state = everyscreen::State::failed;
     std::string text;
 };
 Refusal refusal(const json& close);

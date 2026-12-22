@@ -3,7 +3,7 @@
 #
 #   ci/package.sh <build dir> <output dir>
 #
-# <output dir>/meshcentral/ gets the exe, the files Casement reads and the
+# <output dir>/meshcentral/ gets the exe, the files EveryScreen reads and the
 # licence of the third-party code built into the exe.
 set -euo pipefail
 
@@ -18,7 +18,7 @@ dest="$out/meshcentral"
 
 rm -rf "$dest"
 mkdir -p "$dest/licenses"
-cp "$build/casement-meshcentral.exe" "$dest/"
+cp "$build/everyscreen-meshcentral.exe" "$dest/"
 for f in plugin.json icon.png LICENSE README.md CHANGELOG.md; do cp "$root/$f" "$dest/"; done
 
 # json.hpp also contains code by other authors under the same MIT terms;

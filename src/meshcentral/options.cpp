@@ -5,9 +5,9 @@
 #include <charconv>
 #include <format>
 
-#include "casement/address.h"
-#include "casement/log.h"
-#include "casement/text.h"
+#include "everyscreen/address.h"
+#include "everyscreen/log.h"
+#include "everyscreen/text.h"
 
 namespace meshcentral {
 
@@ -56,7 +56,7 @@ std::optional<std::array<std::uint8_t, 32>> parse_thumbprint(std::string_view te
     std::string digits;
     for (char c : trim(text))
         if (c != ':' && c != ' ' && c != '-') digits += c;
-    auto bytes = casement::parse_hex(digits);
+    auto bytes = everyscreen::parse_hex(digits);
     if (!bytes) {
         error = "The certificate fingerprint should be hexadecimal digits, like 3F:9A:…";
         return std::nullopt;
@@ -76,13 +76,13 @@ std::optional<std::array<std::uint8_t, 32>> parse_thumbprint(std::string_view te
 }
 
 std::string format_fingerprint(const std::array<std::uint8_t, 32>& sha256) {
-    std::string s = casement::hex(sha256, ":");
+    std::string s = everyscreen::hex(sha256, ":");
     std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
     return s;
 }
 
 std::optional<Options> parse_options(std::string_view address, std::string& error) {
-    auto a = casement::parse_address(address, error);
+    auto a = everyscreen::parse_address(address, error);
     if (!a) return std::nullopt;
     if (a->scheme != "meshcentral") {
         error = std::format("“{}” isn't a MeshCentral address.", address);
@@ -142,7 +142,7 @@ std::optional<Options> parse_options(std::string_view address, std::string& erro
             if (!t) return std::nullopt;
             o.thumbprint = t;
         } else {
-            casement::log::debug("ignoring the address parameter “{}”", name);
+            everyscreen::log::debug("ignoring the address parameter “{}”", name);
         }
     }
     return o;

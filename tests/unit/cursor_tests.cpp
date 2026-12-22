@@ -1,10 +1,10 @@
-// The agents' cursor numbers and the cursor images sent to Casement.
+// The agents' cursor numbers and the cursor images sent to EveryScreen.
 
 #include "check.h"
 
 #include <windows.h>
 
-#include "casement/text.h"
+#include "everyscreen/text.h"
 #include "meshcentral/cursors.h"
 
 using namespace meshcentral::cursors;
@@ -49,7 +49,7 @@ TEST(cursor_messages) {
     // Hidden: the agent draws the cursor into the picture.
     auto hidden = message(Kind{Shape::hidden});
     CHECK_EQ(hidden["width"].get<int>(), 1);
-    auto clear = casement::base64_decode(hidden["rgba"].get<std::string>());
+    auto clear = everyscreen::base64_decode(hidden["rgba"].get<std::string>());
     REQUIRE(clear);
     CHECK(*clear == (std::vector<std::uint8_t>{0, 0, 0, 0}));
 }
@@ -63,7 +63,7 @@ TEST(cursor_renders_system_cursors) {
         CHECK(h >= 16 && h <= 256);
         CHECK(m["hot_x"].get<int>() >= 0 && m["hot_x"].get<int>() < w);
         CHECK(m["hot_y"].get<int>() >= 0 && m["hot_y"].get<int>() < h);
-        auto rgba = casement::base64_decode(m["rgba"].get<std::string>());
+        auto rgba = everyscreen::base64_decode(m["rgba"].get<std::string>());
         REQUIRE(rgba);
         REQUIRE(rgba->size() == static_cast<std::size_t>(w * h * 4));
         // Some of the image is drawn and some of it is see-through.

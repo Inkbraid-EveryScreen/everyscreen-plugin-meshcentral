@@ -4,18 +4,18 @@
 #include <cctype>
 #include <format>
 
-#include "casement/address.h"
-#include "casement/text.h"
+#include "everyscreen/address.h"
+#include "everyscreen/text.h"
 
 namespace meshcentral::control {
 
-using casement::get_int;
-using casement::get_string;
+using everyscreen::get_int;
+using everyscreen::get_string;
 
 namespace {
 
 std::string b64(std::string_view s) {
-    return casement::base64_encode(std::span(reinterpret_cast<const std::uint8_t*>(s.data()), s.size()));
+    return everyscreen::base64_encode(std::span(reinterpret_cast<const std::uint8_t*>(s.data()), s.size()));
 }
 
 std::string lower(std::string_view s) {
@@ -51,8 +51,8 @@ json tunnel_request(std::string_view node_id, std::string_view tunnel_id, std::s
 }
 
 std::string relay_path(std::string_view node_id, std::string_view tunnel_id, std::string_view cookie) {
-    return std::format("/meshrelay.ashx?browser=1&p=2&nodeid={}&id={}&auth={}", casement::percent_encode(node_id),
-                       casement::percent_encode(tunnel_id), casement::percent_encode(cookie));
+    return std::format("/meshrelay.ashx?browser=1&p=2&nodeid={}&id={}&auth={}", everyscreen::percent_encode(node_id),
+                       everyscreen::percent_encode(tunnel_id), everyscreen::percent_encode(cookie));
 }
 
 json getclip_request(std::string_view node_id) {
@@ -66,7 +66,7 @@ json setclip_request(std::string_view node_id, std::string_view text) {
 json pong() { return json{{"action", "pong"}}; }
 
 Refusal refusal(const json& close) {
-    using casement::State;
+    using everyscreen::State;
     std::string cause = get_string(close, "cause"), msg = get_string(close, "msg");
     if (cause == "noauth") {
         if (msg == "tokenrequired")

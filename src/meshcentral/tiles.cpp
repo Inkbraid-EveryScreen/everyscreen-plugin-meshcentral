@@ -7,7 +7,7 @@
 #include <cstring>
 #include <format>
 
-#include "casement/text.h"
+#include "everyscreen/text.h"
 
 namespace meshcentral {
 
@@ -32,7 +32,7 @@ private:
 };
 
 std::string hresult_text(HRESULT hr) {
-    std::string text = casement::system_message(static_cast<unsigned long>(hr));
+    std::string text = everyscreen::system_message(static_cast<unsigned long>(hr));
     if (text.starts_with("error ")) return std::format("error {:#010x}", static_cast<unsigned long>(hr));
     return text;
 }

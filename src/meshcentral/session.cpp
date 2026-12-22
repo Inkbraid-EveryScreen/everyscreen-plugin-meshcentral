@@ -17,8 +17,8 @@
 #include <thread>
 #include <vector>
 
-#include "casement/log.h"
-#include "casement/text.h"
+#include "everyscreen/log.h"
+#include "everyscreen/text.h"
 #include "meshcentral/clipboard.h"
 #include "meshcentral/control.h"
 #include "meshcentral/cursors.h"
@@ -30,12 +30,12 @@
 
 namespace meshcentral {
 
-namespace log = casement::log;
-using casement::get_int;
-using casement::get_string;
-using casement::Host;
-using casement::json;
-using casement::State;
+namespace log = everyscreen::log;
+using everyscreen::get_int;
+using everyscreen::get_string;
+using everyscreen::Host;
+using everyscreen::json;
+using everyscreen::State;
 using namespace std::chrono_literals;
 using Clock = std::chrono::steady_clock;
 
@@ -46,7 +46,7 @@ constexpr auto step_timeout = 30s;
 /// How often the device's clipboard is read.
 constexpr auto clipboard_interval = 2s;
 
-constexpr std::string_view tunnel_response_id = "casement-tunnel";
+constexpr std::string_view tunnel_response_id = "everyscreen-tunnel";
 
 /// The relay's control messages: JSON text with this "ctrlChannel" value.
 bool is_control_channel(const json& msg) {
@@ -105,7 +105,7 @@ std::string lock_state_text(std::uint8_t bits) {
                        on(desktop::scroll_lock));
 }
 
-class MeshSession final : public casement::Session {
+class MeshSession final : public everyscreen::Session {
 public:
     MeshSession(Host& host, Options options, std::string user, std::string password)
         : host_(host), options_(std::move(options)), user_(std::move(user)), password_(std::move(password)) {
@@ -137,7 +137,7 @@ private:
     void on_desktop(const desktop::Message& m, TileDecoder& tiles);
     void on_relay_end(const Message& m);
 
-    // Input from Casement.
+    // Input from EveryScreen.
     void key(const json& msg);
     void pointer(const json& msg);
     void wheel(const json& msg);
@@ -213,7 +213,7 @@ private:
     /// Whether the `display` option was looked at against the agent's list.
     bool display_chosen_ = false;
 
-    // Input, on Casement's thread; the translator also takes the relay
+    // Input, on EveryScreen's thread; the translator also takes the relay
     // thread's Num Lock news.
     std::mutex input_lock_;
     keys::Translator keys_;
@@ -434,10 +434,10 @@ void MeshSession::on_control(const json& msg) {
             }
             if (text) {
                 log::debug("the device's clipboard changed ({} bytes)", text->size());
-                host_.send(casement::clipboard_message(*text));
+                host_.send(everyscreen::clipboard_message(*text));
             }
         } else if (type == "setclip") {
-            log::debug("the device took the clipboard text: {}", casement::get_bool(msg, "success") ? "yes" : "no");
+            log::debug("the device took the clipboard text: {}", everyscreen::get_bool(msg, "success") ? "yes" : "no");
         } else if (type == "console") {
             log::info("the agent says: {}", get_string(msg, "value"));
         }
@@ -488,7 +488,7 @@ void MeshSession::on_relay_text(std::string_view text) {
         connected_ = true;
         changed_.notify_all();
         log::info("connected to “{}”", device_.name);
-        host_.send(casement::state_message(State::connected));
+        host_.send(everyscreen::state_message(State::connected));
         return;
     }
     json msg = json::parse(text, nullptr, false);
@@ -684,7 +684,7 @@ void MeshSession::send_key_actions(const std::vector<keys::Action>& actions) {
 
 void MeshSession::key(const json& msg) {
     auto scancode = static_cast<std::uint32_t>(get_int(msg, "scancode"));
-    bool down = casement::get_bool(msg, "down");
+    bool down = everyscreen::get_bool(msg, "down");
     std::vector<keys::Action> actions;
     {
         std::lock_guard g(input_lock_);
@@ -707,7 +707,7 @@ void MeshSession::pointer(const json& msg) {
             int bit;
             std::uint8_t down, up;
         };
-        // Casement: 1 left, 2 middle, 4 right.
+        // EveryScreen: 1 left, 2 middle, 4 right.
         static constexpr Button map[] = {{1, desktop::left_down, desktop::left_up},
                                          {4, desktop::right_down, desktop::right_up},
                                          {2, desktop::middle_down, desktop::middle_up}};
@@ -792,7 +792,7 @@ void MeshSession::disconnect() {
 
 }  // namespace
 
-std::unique_ptr<casement::Session> start_session(Host& host, const casement::Connect& connect) {
+std::unique_ptr<everyscreen::Session> start_session(Host& host, const everyscreen::Connect& connect) {
     std::string error;
     auto options = parse_options(connect.address, error);
     if (!options) host.finish(State::failed, error);

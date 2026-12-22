@@ -1,12 +1,12 @@
 {
-  "format": "casement-plugin",
+  "format": "everyscreen-plugin",
   "version": 1,
   "id": "meshcentral",
   "name": "MeshCentral",
   "description": "Remote desktop to MeshCentral agents",
   "icon": "icon.png",
-  "program": "casement-meshcentral.exe",
-  "homepage": "https://github.com/Inkbraid-Casement/casement-plugin-meshcentral",
+  "program": "everyscreen-meshcentral.exe",
+  "homepage": "https://github.com/Inkbraid-EveryScreen/everyscreen-plugin-meshcentral",
   "capabilities": ["password", "clipboard", "cursor"],
   "connections": [
     {

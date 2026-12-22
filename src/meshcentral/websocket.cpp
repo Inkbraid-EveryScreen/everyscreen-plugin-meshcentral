@@ -9,12 +9,12 @@
 #include <condition_variable>
 #include <format>
 
-#include "casement/log.h"
-#include "casement/text.h"
+#include "everyscreen/log.h"
+#include "everyscreen/text.h"
 
 namespace meshcentral {
 
-namespace log = casement::log;
+namespace log = everyscreen::log;
 using Clock = std::chrono::steady_clock;
 
 /// What the WinHTTP callbacks and the waiting threads share. WinHTTP may
@@ -251,7 +251,7 @@ DWORD start(WebSocket::Core* c, const Endpoint& endpoint, std::string_view path,
             bool upgrade) {
     // System proxy settings, including automatic configuration (Windows 8.1
     // and later); the older setting before that.
-    const wchar_t* agent = L"Casement-MeshCentral/" CASEMENT_PLUGIN_VERSION;
+    const wchar_t* agent = L"EveryScreen-MeshCentral/" EVERYSCREEN_PLUGIN_VERSION;
     c->session = WinHttpOpen(agent, WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME,
                              WINHTTP_NO_PROXY_BYPASS, WINHTTP_FLAG_ASYNC);
     if (!c->session)
@@ -261,9 +261,9 @@ DWORD start(WebSocket::Core* c, const Endpoint& endpoint, std::string_view path,
     if (WinHttpSetStatusCallback(c->session, on_status, WINHTTP_CALLBACK_FLAG_ALL_NOTIFICATIONS, 0) ==
         WINHTTP_INVALID_STATUS_CALLBACK)
         return GetLastError();
-    c->connect = WinHttpConnect(c->session, casement::widen(endpoint.host).c_str(), endpoint.port, 0);
+    c->connect = WinHttpConnect(c->session, everyscreen::widen(endpoint.host).c_str(), endpoint.port, 0);
     if (!c->connect) return GetLastError();
-    HINTERNET request = WinHttpOpenRequest(c->connect, L"GET", casement::widen(path).c_str(), nullptr,
+    HINTERNET request = WinHttpOpenRequest(c->connect, L"GET", everyscreen::widen(path).c_str(), nullptr,
                                            WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, WINHTTP_FLAG_SECURE);
     if (!request) return GetLastError();
     // From here on the request's callbacks carry the core.
@@ -286,7 +286,7 @@ DWORD start(WebSocket::Core* c, const Endpoint& endpoint, std::string_view path,
     DWORD no_redirects = WINHTTP_DISABLE_REDIRECTS;
     WinHttpSetOption(request, WINHTTP_OPTION_DISABLE_FEATURE, &no_redirects, sizeof(no_redirects));
     if (upgrade && !WinHttpSetOption(request, WINHTTP_OPTION_UPGRADE_TO_WEB_SOCKET, nullptr, 0)) return GetLastError();
-    std::wstring extra = casement::widen(headers);
+    std::wstring extra = everyscreen::widen(headers);
     if (!WinHttpSendRequest(request, extra.empty() ? WINHTTP_NO_ADDITIONAL_HEADERS : extra.c_str(),
                             extra.empty() ? 0 : static_cast<DWORD>(-1L), WINHTTP_NO_REQUEST_DATA, 0, 0, context))
         return GetLastError();
@@ -564,7 +564,7 @@ std::string winhttp_error_text(unsigned long code) {
                              GetModuleHandleW(L"winhttp.dll"), code, 0, reinterpret_cast<wchar_t*>(&buffer), 0, nullptr);
     std::string text;
     if (n && buffer) {
-        text = casement::narrow(std::wstring_view(buffer, n));
+        text = everyscreen::narrow(std::wstring_view(buffer, n));
         LocalFree(buffer);
     }
     while (!text.empty() && (text.back() == '\n' || text.back() == '\r' || text.back() == '.' || text.back() == ' '))
